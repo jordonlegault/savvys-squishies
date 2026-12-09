@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Savvy's Squishies</title>
+<meta name="claude:search" content="A kid-friendly point-of-sale and profit tracker for a small squishy-toy stand at a school market. Tap squishies to ring up a customer, save a receipt with the buyer's name and time, and watch total sales, cost, markup and profit update with a simple profit and loss statement. Bubblegum pink cash register look with illustrated toy pictures, stock counts and an add-item form.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Savvy's">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ff3d8b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* VOICE: a cheerful shop register a 10-year-old runs herself; simple words first, real business words in small print.
+   IDEA: a candy-shop cash register with a paper receipt roll.
+   PICTURE: the shelf of illustrated squishies IS the picture; receipts print on paper.
+   COLOUR and TYPE: bubblegum pink band, white shelf, teal for profit, lilac-grey for cost; Fredoka titles, rounded body.
+   LAYOUT: shelf left, cart right on iPad; stacks on narrow screens; tab bar at the bottom like an iPad app. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff4f9,#1b0e19);--card:light-dark(#ffffff,#2a1627);--ink:light-dark(#2d1131,#fcEEf7);--mute:light-dark(#7d5b78,#c9aac2);
+--line:light-dark(#f5d6e6,#46283f);--soft:light-dark(#ffe4f0,#3a1d33);--pink:#ff3d8b;--pinkd:light-dark(#d81b6a,#ff6fa9);
+--aqua:light-dark(#08867e,#3fd8c9);--aquabg:light-dark(#dcf7f3,#123832);--cost:light-dark(#a48fb8,#8a73a0);--sun:#ffc83a;--red:light-dark(#c8243a,#ff7d8c);
+--paper:light-dark(#fffdf6,#f8f2e4);--tab:72px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 ui-rounded,"Nunito",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom))}
+h1,h2,h3,.big{font-family:"Fredoka",ui-rounded,system-ui,sans-serif;line-height:1.1;margin:0;font-weight:600;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,34px)}h3{font-size:21px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.money,.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+header{background:var(--pink);color:#fff;padding:calc(12px + env(safe-area-inset-top)) max(3vw,16px) 12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header .logo{width:52px;height:52px;flex:none}
+header h1{font-size:clamp(26px,3.4vw,36px);font-weight:700;letter-spacing:.2px}
+header .sub{font-size:14px;opacity:.9;margin-top:2px}
+.chips{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px}
+.chip b{font-family:"Fredoka",ui-rounded,sans-serif;font-size:19px;margin-left:4px}
+main{max-width:1240px;margin:0 auto;padding:20px max(3vw,14px) 32px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:16px;font-weight:800;background:var(--soft);color:var(--pinkd)}
+.btn.pri{background:var(--pink);color:#fff;box-shadow:0 4px 0 #c0125f}
+.btn.pri:active{transform:translateY(2px);box-shadow:0 2px 0 #c0125f}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.danger{background:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.wide{width:100%}
+.seg{display:inline-flex;background:var(--soft);border-radius:16px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 16px;border-radius:12px;font-weight:800;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--pinkd);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+/* sell */
+.sell{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tile{position:relative;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 10px 12px;text-align:left;display:flex;flex-direction:column;gap:4px;transition:transform .12s,border-color .12s}
+.tile:active{transform:scale(.97)}
+.tile.inCart{border-color:var(--pink)}
+.tile .pic{aspect-ratio:1;border-radius:16px;background:var(--soft);display:grid;place-items:center;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover}
+.tile .nm{font-weight:800;font-size:15px;line-height:1.25}
+.tile .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tile .pr{font-family:"Fredoka",ui-rounded,sans-serif;font-size:24px;font-weight:600;color:var(--pinkd)}
+.pill{font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.pill.low{background:#fff0c2;color:#8a5a00}
+.pill.L{background:var(--pink);color:#fff}.pill.S{background:var(--aquabg);color:var(--aqua)}
+.tile .qty{position:absolute;top:6px;right:6px;background:var(--pink);color:#fff;border-radius:999px;min-width:34px;height:34px;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.tile.out{opacity:.5}.tile.out .pic{filter:grayscale(.8)}
+.tile.out::after{content:"Sold out!";position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);background:var(--ink);color:var(--bg);font-weight:800;padding:4px 14px;border-radius:10px}
+.cart{position:sticky;top:12px}
+.cart h3{display:flex;justify-content:space-between;align-items:baseline}
+.line{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.line .pic{width:48px;height:48px;border-radius:12px;background:var(--soft);overflow:hidden}
+.line .nm{font-weight:800;font-size:15px;line-height:1.2}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:44px;height:44px;border-radius:12px;background:var(--soft);font-size:22px;font-weight:800;color:var(--pinkd)}
+.step span{min-width:22px;text-align:center;font-weight:800}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px}
+.tot .big{font-size:40px;color:var(--pinkd)}
+.hint{font-size:14px;color:var(--mute)}
+.earn{background:var(--aquabg);color:var(--aqua);border-radius:12px;padding:8px 12px;font-weight:800;font-size:15px;margin:8px 0 14px}
+.empty{text-align:center;color:var(--mute);padding:26px 8px}
+.empty svg{width:90px;height:90px;display:block;margin:0 auto 8px}
+.dock{display:none}
+/* money */
+.hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.stat{border-radius:24px;padding:20px 22px;color:#fff}
+.stat.s{background:var(--pink)}.stat.p{background:light-dark(#08867e,#0b6e67)}
+.stat .lab{font-weight:800;font-size:17px;opacity:.95}
+.stat .big{font-size:clamp(44px,6vw,64px);font-weight:700;margin:4px 0}
+.stat .ex{font-size:15px;opacity:.95}
+.split{margin:18px 0 6px;height:46px;border-radius:14px;overflow:hidden;display:flex;background:var(--soft)}
+.split div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;transition:width .5s}
+.split .c{background:var(--cost)}.split .p{background:var(--aqua)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.meter{height:22px;border-radius:999px;background:var(--soft);overflow:hidden;margin:10px 0 6px}
+.meter div{height:100%;background:linear-gradient(90deg,var(--pink),var(--sun));border-radius:999px;transition:width .5s}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:800}
+th:first-child,td:first-child{text-align:left}
+tfoot td{font-weight:800;border-bottom:0}
+.pl td{font-size:17px}.pl .sum td{border-top:3px double var(--ink);font-weight:800;font-size:19px}
+.pl .minus td{color:var(--mute)}
+.mini{display:flex;align-items:center;gap:8px}.mini img{width:34px;height:34px;border-radius:8px;flex:none}
+.pos{color:var(--aqua);font-weight:800}.neg{color:var(--red);font-weight:800}
+.lesson{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.lesson .card h3{color:var(--pinkd);margin-bottom:6px}
+.lesson p{margin:0;font-size:16px}
+.math{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:16px}
+.math div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+.sec{margin-top:26px}.sec>h2{margin-bottom:12px}
+/* receipts */
+.rlist{display:grid;gap:10px}
+.rrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;min-height:64px}
+.rrow .no{font-family:"Fredoka",ui-rounded,sans-serif;font-size:18px;color:var(--pinkd)}
+.rrow .who{font-weight:800}.rrow .what{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .amt{font-family:"Fredoka",ui-rounded,sans-serif;font-size:22px}
+.rrow.void{opacity:.55}.rrow.void .amt{text-decoration:line-through}
+input[type=text],input[type=number],input[type=search]{width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;padding:0 14px;background:var(--card);font-size:18px}
+input:focus{border-color:var(--pink);outline:0}
+label.f{display:block;font-weight:800;margin:14px 0 6px}
+/* stock */
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.srow .pic{width:64px;height:64px;border-radius:14px;background:var(--soft);overflow:hidden}
+.srow .nm{font-weight:800}.srow .d{font-size:14px;color:var(--mute)}
+.edit{min-height:44px;padding:0 14px;border-radius:12px;background:var(--soft);font-weight:800;color:var(--pinkd)}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(40,8,30,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50;overflow:auto}
+.ov.on{display:flex}
+.sheet{background:var(--card);border-radius:26px;padding:22px;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.sheet h2{margin-bottom:6px}
+.acts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.acts .btn{flex:1}
+.paid{display:flex;gap:8px;flex-wrap:wrap}.paid button{flex:1;min-width:70px;min-height:52px;border-radius:14px;border:2px solid var(--line);font-weight:800;font-size:18px}
+.paid button[aria-pressed=true]{border-color:var(--pink);background:var(--soft);color:var(--pinkd)}
+.change{font-size:20px;font-weight:800;margin-top:10px}
+.receipt{background:var(--paper);color:#2b2230;border-radius:6px;padding:22px 22px 30px;font-size:15px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.12);
+-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+.receipt .top{text-align:center;border-bottom:2px dashed #cbbfae;padding-bottom:12px;margin-bottom:10px}
+.receipt .top img{width:56px;height:56px}
+.receipt .top h3{font-size:24px;color:#d81b6a}
+.receipt .r{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.receipt .hr{border-top:2px dashed #cbbfae;margin:10px 0}
+.receipt .tt{font-family:"Fredoka",ui-rounded,sans-serif;font-size:24px;font-weight:600}
+.receipt .ty{text-align:center;margin-top:14px;font-weight:800;color:#d81b6a}
+.stampv{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);border:4px solid #c8243a;color:#c8243a;font:700 38px "Fredoka",ui-rounded,sans-serif;padding:2px 16px;border-radius:10px;opacity:.85}
+.print{animation:print .55s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes print{from{transform:translateY(40px) scaleY(.6);opacity:0;transform-origin:top}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.print{animation:none}.split div,.meter div{transition:none}}
+.photo{display:flex;gap:12px;align-items:center}
+.photo .pic{width:84px;height:84px;border-radius:16px;background:var(--soft);overflow:hidden;flex:none}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:44px;height:44px;border-radius:50%;border:3px solid transparent}.sw button[aria-pressed=true]{border-color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.preview{margin-top:12px;border-radius:14px;padding:10px 14px;font-weight:800;background:var(--aquabg);color:var(--aqua)}
+.preview.bad{background:#ffe1e5;color:#b0172d}
+/* tabs */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px max(2vw,8px) calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;justify-content:center;color:var(--mute);text-decoration:none;font-weight:800;font-size:14px;border-radius:14px}
+nav.tabs a svg{width:28px;height:28px}
+nav.tabs a[aria-current=page]{color:var(--pinkd);background:var(--soft)}
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + 18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-weight:800;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+@media(max-width:900px){.sell{grid-template-columns:minmax(0,1fr) 300px}}
+@media(max-width:720px){
+ .sell{grid-template-columns:minmax(0,1fr)}.cart{position:static}
+ .dock{display:flex;position:fixed;left:10px;right:10px;bottom:calc(var(--tab) + 10px + env(safe-area-inset-bottom));z-index:39;background:var(--pink);color:#fff;border-radius:18px;min-height:60px;align-items:center;justify-content:space-between;padding:0 18px;font-weight:800;box-shadow:0 8px 20px rgba(200,20,90,.35)}
+ .dock.hide{display:none}
+ .hero,.cols{grid-template-columns:minmax(0,1fr)}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+ header .chips{margin-left:0;width:100%}
+ .srow{grid-template-columns:56px minmax(0,1fr) auto}.srow .edit{grid-column:2/-1;justify-self:start}
+ .two{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" id="logo" alt="">
+  <div><h1>Savvy's Squishies</h1><div class="sub">Squishy shop &amp; money tracker</div></div>
+  <div class="chips"><span class="chip">Sales<b class="money" id="hSales">$0.00</b></span><span class="chip">Profit<b class="money" id="hProfit">$0.00</b></span><span class="chip">Squishies left<b class="n" id="hLeft">25</b></span></div>
+</header>
+<main>
+  <section class="view" id="v-sell">
+    <div class="sell">
+      <div>
+        <div class="bar"><h2>Tap a squishy to sell it</h2>
+          <div class="seg" id="filt" style="margin-left:auto"><button data-f="all" aria-pressed="true">All</button><button data-f="L" aria-pressed="false">Large</button><button data-f="S" aria-pressed="false">Small</button></div></div>
+        <div class="grid" id="grid"></div>
+      </div>
+      <aside class="card cart" id="cart"></aside>
+    </div>
+    <button class="dock hide" id="dock"></button>
+  </section>
+  <section class="view" id="v-receipts">
+    <div class="bar"><h2>Receipt book</h2><span class="hint" id="rSum"></span></div>
+    <input type="search" id="rq" placeholder="Find a customer's name" aria-label="Find a customer" style="margin-bottom:14px">
+    <div class="rlist" id="rlist"></div>
+  </section>
+  <section class="view" id="v-money"><div id="money"></div></section>
+  <section class="view" id="v-stock">
+    <div class="bar"><h2>My squishies</h2><button class="btn pri" id="addBtn" style="margin-left:auto">+ Add a squishy</button></div>
+    <div class="card" id="slist"></div>
+    <div class="card sec">
+      <h3>Start over</h3>
+      <p class="hint" style="margin:6px 0 12px">Practising before the market? When you're done, this wipes the practice sales and puts all 25 squishies back on the shelf. Squishies you added are kept.</p>
+      <button class="btn danger" id="resetBtn">Erase sales and start fresh</button>
+    </div>
+  </section>
+</main>
+<nav class="tabs" aria-label="Sections">
+  <a href="#sell" data-v="sell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Sell</a>
+  <a href="#receipts" data-v="receipts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>Receipts</a>
+  <a href="#money" data-v="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Money</a>
+  <a href="#stock" data-v="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stock</a>
+</nav>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+/* ---------- illustrated squishies (SVG) ---------- */
+const sh='<ellipse cx="60" cy="110" rx="36" ry="5.5" fill="#3a1030" opacity=".13"/>';
+const rg=(id,a,b,cx=38,cy=32)=>`<radialGradient id="${id}" cx="${cx}%" cy="${cy}%" r="78%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+const lg=(id,st)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${st.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+const shine=(x,y,rx,ry,r=-30,o=.6)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${o}" transform="rotate(${r} ${x} ${y})"/>`;
+const rnd=seed=>{let s=seed;return()=>(s=(s*9301+49297)%233280)/233280};
+const dots=(seed,n,x0,y0,w,h,cols,r0,r1)=>{const r=rnd(seed);let o='';for(let i=0;i<n;i++)o+=`<circle cx="${(x0+r()*w).toFixed(1)}" cy="${(y0+r()*h).toFixed(1)}" r="${(r0+r()*(r1-r0)).toFixed(1)}" fill="${cols[Math.floor(r()*cols.length)]}"/>`;return o};
+const star=(cx,cy,R,q,fill,ex='')=>{let p='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,d=i%2?q:R;p+=(i?'L':'M')+(cx+d*Math.cos(a)).toFixed(1)+' '+(cy+d*Math.sin(a)).toFixed(1)}return`<path d="${p}Z" fill="${fill}" ${ex}/>`};
+const stars=(seed,n,cols)=>{const r=rnd(seed);let o='';for(let i=0;i<n;i++){const s=2+r()*3.5;o+=star(24+r()*58,42+r()*56,s,s*.45,cols[Math.floor(r()*cols.length)])}return o};
+const svg=(defs,body)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs>${defs}</defs>${sh}${body}</svg>`;
+const F='M22 46 Q22 40 28 40 L76 40 Q82 40 82 46 L82 94 Q82 100 76 100 L28 100 Q22 100 22 94Z';
+const cube=(front,top,side,inner,o=.95)=>({d:`<clipPath id="cf"><path d="${F}"/></clipPath>`,b:`<path d="M24 42 L42 24 L96 24 L80 41Z" fill="${top}" opacity="${o}"/><path d="M81 42 L97 25 L97 80 Q97 84 94 87 L82 98Z" fill="${side}" opacity="${o}"/><path d="${F}" fill="${front}" opacity="${o}"/><g clip-path="url(#cf)">${inner}</g>${shine(36,50,11,3.5,0,.7)}<path d="M82 46 L82 94" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>`});
+const cubeSvg=(defs,c)=>svg(defs+c.d,c.b);
+const chain=(c)=>`<path d="M84 44 C94 22 114 18 110 34 C107 46 94 44 86 46" fill="none" stroke="${c}" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="0.1 6.2"/>`;
+const face=(x,y,gap,eye='#2b1d2e',cheek='#ff9db8')=>`<circle cx="${x-gap}" cy="${y}" r="2.8" fill="${eye}"/><circle cx="${x+gap}" cy="${y}" r="2.8" fill="${eye}"/><circle cx="${x-gap+.9}" cy="${y-1}" r=".9" fill="#fff"/><circle cx="${x+gap+.9}" cy="${y-1}" r=".9" fill="#fff"/><ellipse cx="${x-gap-5}" cy="${y+6}" rx="4.5" ry="2.6" fill="${cheek}" opacity=".7"/><ellipse cx="${x+gap+5}" cy="${y+6}" rx="4.5" ry="2.6" fill="${cheek}" opacity=".7"/>`;
+const ART={
+strawberry(){const P='M60 104 C30 96 15 66 22 44 C27 26 44 19 60 24 C76 19 93 26 98 44 C105 66 90 96 60 104Z';let s='';for(let y=36;y<100;y+=11)for(let x=24+(y/11%2)*6;x<100;x+=12)s+=`<ellipse cx="${x}" cy="${y}" rx="2" ry="3" fill="#e9558a" opacity=".55"/><ellipse cx="${x-.6}" cy="${y-1.2}" rx=".8" ry="1.1" fill="#fff" opacity=".8"/>`;
+ return svg(rg('g','#ffd9e6','#ef6b9a')+`<clipPath id="c"><path d="${P}"/></clipPath>`,`<path d="${P}" fill="url(#g)"/><g clip-path="url(#c)">${s}${dots(3,26,20,24,80,80,['#fff','#ffe6f0'],.5,1.2)}</g>${shine(42,40,12,6)}`)},
+teardrop(){const P='M64 12 C80 38 100 58 95 82 C91 102 72 108 58 106 C38 104 25 90 28 72 C31 54 52 40 64 12Z';
+ return svg(lg('g',[[0,'#a7e3ff'],[.55,'#3b9be8'],[1,'#1857b8']])+`<clipPath id="c"><path d="${P}"/></clipPath>`,`<path d="${P}" fill="url(#g)"/><g clip-path="url(#c)">${dots(7,110,20,10,84,100,['#fff','#c9f1ff','#ffe9a8','#c9b8ff','#9ff5e8','#ffc6e6'],.7,2.6)}</g>${shine(48,62,6,14,20)}`)},
+bear(){return svg(rg('g','#b8e3ff','#1f7ad8'),`<g fill="url(#g)"><circle cx="38" cy="24" r="11"/><circle cx="82" cy="24" r="11"/><ellipse cx="60" cy="78" rx="30" ry="27"/><circle cx="60" cy="42" r="24"/><ellipse cx="33" cy="70" rx="9" ry="14" transform="rotate(25 33 70)"/><ellipse cx="87" cy="70" rx="9" ry="14" transform="rotate(-25 87 70)"/><ellipse cx="42" cy="100" rx="14" ry="9"/><ellipse cx="78" cy="100" rx="14" ry="9"/></g><circle cx="38" cy="24" r="5" fill="#0d4f9e" opacity=".25"/><circle cx="82" cy="24" r="5" fill="#0d4f9e" opacity=".25"/><ellipse cx="60" cy="51" rx="11" ry="8" fill="#fff" opacity=".3"/><ellipse cx="60" cy="47" rx="4" ry="3" fill="#0d4f9e" opacity=".55"/><circle cx="50" cy="39" r="2.6" fill="#0d4f9e" opacity=".55"/><circle cx="70" cy="39" r="2.6" fill="#0d4f9e" opacity=".55"/><ellipse cx="60" cy="82" rx="15" ry="13" fill="#fff" opacity=".16"/><circle cx="42" cy="101" r="3.5" fill="#0d4f9e" opacity=".25"/><circle cx="78" cy="101" r="3.5" fill="#0d4f9e" opacity=".25"/>${shine(48,32,7,4)}${shine(44,70,4,9,15,.4)}`)},
+ocean(){return cubeSvg(lg('g',[[0,'#9ff6e6'],[1,'#1fb8a6']]),cube('url(#g)','#c4fff3','#14a091',`${star(44,82,12,5,'#ff9a3c')}<circle cx="44" cy="82" r="2" fill="#ffd08a"/><path d="M62 74 q9 -9 15 0 q4 9 -5 12 q-8 2 -8 -6 q2 -4 5 -2" fill="none" stroke="#f3cf86" stroke-width="3.2" stroke-linecap="round"/><path d="M34 62 l8 -12 l8 12z" fill="#ffd6e7"/><path d="M38 61 l4 -7 l4 7" fill="none" stroke="#ff9cbf" stroke-width="1"/><ellipse cx="70" cy="56" rx="6" ry="4.5" fill="#b4542b"/>${dots(5,12,26,44,54,54,['#fff'],1,2.6).replace(/fill="#fff"/g,'fill="#fff" opacity=".7"')}`))},
+popsicle(){return svg(lg('g',[[0,'#d8274f'],[.42,'#f4aabd'],[.68,'#dfe7f3'],[1,'#8eaed8']]),`<rect x="52" y="82" width="16" height="26" rx="8" fill="#ffd43b"/><rect x="55" y="88" width="4" height="14" rx="2" fill="#fff" opacity=".5"/><path d="M30 30 Q30 10 60 10 Q90 10 90 30 L90 82 Q90 92 80 92 L40 92 Q30 92 30 82Z" fill="url(#g)"/><rect x="43" y="24" width="8" height="54" rx="4" fill="#fff" opacity=".32"/><rect x="69" y="24" width="8" height="54" rx="4" fill="#fff" opacity=".32"/>${shine(40,20,7,3,-15)}`)},
+water(){return svg(rg('g','#f4fcff','#3aaeea',36,30),`<circle cx="60" cy="62" r="41" fill="url(#g)"/><path d="M34 70 C44 50 64 74 80 52 C86 44 92 54 88 64" fill="none" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/><path d="M40 84 C54 76 70 90 84 78" fill="none" stroke="#1d8fd4" stroke-width="2" opacity=".35" stroke-linecap="round"/><circle cx="70" cy="90" r="5" fill="#fff" opacity=".45"/>${shine(44,42,13,7)}<circle cx="80" cy="38" r="3" fill="#fff" opacity=".8"/>`)},
+starcube(){return cubeSvg(lg('g',[[0,'#e2f7ff'],[1,'#6fc2ec']]),cube('url(#g)','#effbff','#94d2f0',stars(11,22,['#fff','#cfeeff','#a9d8ff','#e8d6ff','#b8f2ff'])+dots(4,30,24,42,58,58,['#fff','#c6f0ff','#d9c8ff'],.6,1.6),.92))},
+puppy(){let cur='';const r=rnd(9);for(let i=0;i<26;i++){const a=r()*6.28,R=r();cur+=`<circle cx="${(56+Math.cos(a)*24*R).toFixed(1)}" cy="${(80+Math.sin(a)*20*R).toFixed(1)}" r="3.4" fill="none" stroke="#e2e2ec" stroke-width="1" opacity=".7"/>`}
+ return svg(rg('g','#ffffff','#d9d9e6'),`<path d="M30 92 C26 74 36 62 52 60 L74 62 C86 66 88 82 84 96 Q60 104 30 92Z" fill="url(#g)"/>${cur}<ellipse cx="34" cy="88" rx="9" ry="7" fill="url(#g)"/><path d="M28 86 C18 80 20 70 26 72" fill="none" stroke="#e1e1ec" stroke-width="7" stroke-linecap="round"/><ellipse cx="54" cy="100" rx="9" ry="7" fill="#fff" stroke="#e1e1ec"/><ellipse cx="74" cy="100" rx="9" ry="7" fill="#fff" stroke="#e1e1ec"/><circle cx="66" cy="42" r="23" fill="url(#g)"/><circle cx="58" cy="24" r="7" fill="#fff"/><circle cx="68" cy="21" r="7" fill="#fff"/><circle cx="77" cy="25" r="6" fill="#fff"/><ellipse cx="46" cy="46" rx="8" ry="15" fill="#e7e7f0" transform="rotate(14 46 46)"/><ellipse cx="87" cy="45" rx="7" ry="13" fill="#e7e7f0" transform="rotate(-14 87 45)"/><ellipse cx="68" cy="55" rx="11" ry="8" fill="#fff"/><ellipse cx="68" cy="51" rx="4" ry="3" fill="#232028"/><circle cx="59" cy="42" r="3.4" fill="#232028"/><circle cx="77" cy="42" r="3.4" fill="#232028"/><circle cx="60" cy="41" r="1" fill="#fff"/><circle cx="78" cy="41" r="1" fill="#fff"/><path d="M64 58 q4 3 8 0" fill="none" stroke="#232028" stroke-width="1.4" stroke-linecap="round"/>`)},
+gumdrop(){const P='M20 100 C16 58 34 24 60 22 C86 24 104 58 100 100 Q60 108 20 100Z';let s='';for(let y=28;y<104;y+=7)for(let x=16+(y/7%2)*3.5;x<104;x+=7)s+=`<circle cx="${x}" cy="${y}" r="2.3" fill="#fff" opacity=".2"/>`;
+ return svg(rg('g','#ff9acb','#de1677'),`<path d="${P}" fill="url(#g)"/><clipPath id="c"><path d="${P}"/></clipPath><g clip-path="url(#c)">${s}</g><path d="M30 64 Q60 56 90 64" fill="none" stroke="#fff" stroke-width="3" opacity=".25"/>${shine(42,40,12,6)}`)},
+butterfly(){const pad='<path d="M32 84 C30 66 46 58 60 58 C74 58 90 66 88 84 C86 100 72 102 60 98 C48 102 34 100 32 84Z"/><circle cx="33" cy="50" r="11"/><circle cx="50" cy="36" r="11.5"/><circle cx="70" cy="36" r="11.5"/><circle cx="87" cy="50" r="11"/>';
+ return svg(rg('g','#a6dcff','#1460c4')+`<clipPath id="c">${pad}</clipPath>`,`<g fill="url(#g)">${pad}</g><g clip-path="url(#c)">${dots(13,70,20,24,80,80,['#fff','#cdeeff','#ffffff','#b6d8ff'],.6,2)}</g><g transform="translate(60 76)" fill="#eef4ff" fill-opacity=".8" stroke="#fff" stroke-width="1.3"><path d="M0 0 C-6 -15 -24 -18 -22 -4 C-21 5 -8 4 0 0Z"/><path d="M0 0 C6 -15 24 -18 22 -4 C21 5 8 4 0 0Z"/><path d="M0 0 C-4 9 -17 15 -15 6 C-14 2 -6 0 0 0Z"/><path d="M0 0 C4 9 17 15 15 6 C14 2 6 0 0 0Z"/><rect x="-1.6" y="-9" width="3.2" height="18" rx="1.6" fill="#c8d6ff"/></g>${shine(32,46,4,3)}${shine(50,32,4,3)}`)},
+purple(){return cubeSvg(lg('g',[[0,'#b977ec'],[1,'#5a1d9c']]),cube('url(#g)','#cfa3f2','#45137f',`<path d="M24 58 C40 46 50 74 66 60 C74 52 80 62 84 58" fill="none" stroke="#2a0a52" stroke-width="3.5" opacity=".65"/><path d="M22 82 C36 70 46 96 62 84 C72 76 78 88 86 80" fill="none" stroke="#2a0a52" stroke-width="3" opacity=".55"/><path d="M40 40 C44 60 30 74 44 100" fill="none" stroke="#e9b6ff" stroke-width="2" opacity=".6"/><path d="M64 40 C58 62 76 76 62 100" fill="none" stroke="#ff9be0" stroke-width="2" opacity=".5"/>`))},
+bumpy(){let s='';for(let y=24;y<104;y+=6.2)for(let x=18+(Math.round(y/6.2)%2)*3.1;x<104;x+=6.2)s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="#fff" opacity=".22"/>`;
+ return svg(rg('g','#a8e0ff','#2378c0'),`<circle cx="60" cy="63" r="39" fill="url(#g)"/><clipPath id="c"><circle cx="60" cy="63" r="39"/></clipPath><g clip-path="url(#c)">${s}</g>${shine(46,44,12,6)}`)},
+mouse(){return svg(rg('g','#e3e4f4','#9ea2c8'),`${chain('#7fb0e8')}<circle cx="34" cy="40" r="17" fill="#b5b8d6"/><circle cx="82" cy="40" r="17" fill="#b5b8d6"/><circle cx="34" cy="40" r="10" fill="#d3d5ec"/><circle cx="82" cy="40" r="10" fill="#d3d5ec"/><ellipse cx="58" cy="90" rx="23" ry="17" fill="url(#g)"/><ellipse cx="38" cy="86" rx="7" ry="9" fill="#c3c6e2"/><ellipse cx="78" cy="86" rx="7" ry="9" fill="#c3c6e2"/><circle cx="58" cy="56" r="25" fill="url(#g)"/>${face(58,56,9,'#2b2b3a','#f7b2c8')}<path d="M55 63 L61 63 L58 66Z" fill="#2b2b3a"/><ellipse cx="47" cy="104" rx="8" ry="5" fill="#c3c6e2"/><ellipse cx="69" cy="104" rx="8" ry="5" fill="#c3c6e2"/>${shine(46,44,6,3)}`)},
+kitty(){return svg(rg('g','#ffffff','#e4e1ec'),`${chain('#f0682c')}<path d="M36 44 L34 20 L52 34Z" fill="#f2f0f6"/><path d="M84 44 L86 20 L68 34Z" fill="#f2f0f6"/><path d="M38 38 L37 26 L46 33Z" fill="#ffc6d6"/><path d="M82 38 L83 26 L74 33Z" fill="#ffc6d6"/><ellipse cx="60" cy="90" rx="22" ry="17" fill="url(#g)"/><circle cx="60" cy="56" r="26" fill="url(#g)"/><circle cx="51" cy="56" r="2.8" fill="#3d7fe0"/><circle cx="69" cy="56" r="2.8" fill="#3d7fe0"/><ellipse cx="44" cy="63" rx="5" ry="2.8" fill="#ff9db8" opacity=".8"/><ellipse cx="76" cy="63" rx="5" ry="2.8" fill="#ff9db8" opacity=".8"/><path d="M57 62 q3 3 6 0" fill="none" stroke="#e0607e" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="48" cy="103" rx="8" ry="5" fill="#ecebf2"/><ellipse cx="72" cy="103" rx="8" ry="5" fill="#ecebf2"/>`)},
+chick(){return svg(rg('g','#fff8cf','#f2cf55'),`${chain('#ff8fb8')}<path d="M28 98 C22 66 34 34 60 32 C86 34 98 66 92 98 Q60 106 28 98Z" fill="url(#g)"/><path d="M54 33 q3 -10 6 -2 q3 -8 6 2" fill="#ff9a6b"/><ellipse cx="32" cy="74" rx="6" ry="11" fill="#f5d873" transform="rotate(20 32 74)"/><ellipse cx="88" cy="74" rx="6" ry="11" fill="#f5d873" transform="rotate(-20 88 74)"/>${face(60,60,10,'#3a2a1a','#ffa0b8')}<path d="M56 66 L64 66 L60 71Z" fill="#ff9640"/>${shine(46,46,8,4)}`)},
+paw(){return svg(rg('g','#ffd1e1','#f58fb3'),`${chain('#f0682c')}<path d="M32 86 C30 70 46 62 60 62 C74 62 90 70 88 86 C86 100 72 102 60 98 C48 102 34 100 32 86Z" fill="url(#g)"/><circle cx="33" cy="54" r="11" fill="#ffe55c"/><circle cx="50" cy="40" r="12" fill="#9be36d"/><circle cx="70" cy="40" r="12" fill="#4fb5ff"/><circle cx="87" cy="54" r="11" fill="#7bd4ff"/>${shine(30,50,4,3)}${shine(47,35,4,3)}${shine(67,35,4,3)}${shine(46,76,9,4,-15)}`)},
+green(){return cubeSvg(lg('g',[[0,'#eeffc2'],[1,'#a2df52']]),cube('url(#g)','#f6ffe0','#89c93f',dots(21,40,24,42,58,58,['#fff','#e7ffd0','#d6f5ff','#fff7c2'],.6,1.8)+stars(5,6,['#fff']),.92))},
+pinkcube(){return cubeSvg(lg('g',[[0,'#ffe4ec'],[1,'#f5a3bb']]),cube('url(#g)','#fff1f5','#ee8ca8',dots(31,46,24,42,58,58,['#d4143c','#ff4d6d','#b3002d','#ff7a95'],.8,2.6),.9))},
+pinkball(){return svg(rg('g','#ffeef3','#f19bb4',40,36)+'<clipPath id="c"><circle cx="60" cy="64" r="36"/></clipPath>',`<circle cx="60" cy="64" r="36" fill="url(#g)"/><g clip-path="url(#c)">${dots(41,60,24,28,72,72,['#d4143c','#ff4d6d','#b3002d','#ff7a95'],.8,2.6)}</g><circle cx="60" cy="64" r="33" fill="none" stroke="#fff" stroke-width="2" opacity=".45"/>${shine(46,48,11,5)}`)},
+blob(c='#ff7fb5'){return svg(rg('g','#ffffff',c,40,30),`<path d="M18 98 C12 62 32 30 60 30 C88 30 108 62 102 98 Q60 108 18 98Z" fill="url(#g)"/>${face(60,68,11)}<path d="M56 76 q4 4 8 0" fill="none" stroke="#2b1d2e" stroke-width="1.8" stroke-linecap="round"/>${shine(42,46,10,5)}`)}
+};
+const uriCache={};
+const uri=(k,c)=>{const key=k+(c||'');if(!uriCache[key])uriCache[key]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ART[k]?ART[k](c):ART.blob(c));return uriCache[key]};
+
+/* ---------- data ---------- */
+const BOX_COST=49,KEY='savvys-squishies-v1';
+const SEED=[
+['strawberry','Pink Strawberry','L',1,'strawberry'],['teardrop','Galaxy Glitter Drop','L',1,'teardrop'],['bear','Blue Gummy Bear','L',1,'bear'],
+['ocean','Ocean Treasure Cube','L',1,'ocean'],['popsicle','Popsicle Squish','L',1,'popsicle'],['water','Water Bubble Ball','L',1,'water'],
+['starcube','Starry Sparkle Cube','L',1,'starcube'],['puppy','Fluffy White Puppy','L',1,'puppy'],['gumdrop','Hot Pink Gumdrop','L',1,'gumdrop'],
+['butterfly','Butterfly Paw','L',1,'butterfly'],['purple','Purple Swirl Cube','L',1,'purple'],['bumpy','Blue Bumpy Ball','L',1,'bumpy'],
+['mouse','Grey Mouse Keychain','S',1,'mouse'],['kitty','White Kitty Keychain','S',1,'kitty'],['chick','Chick Keychain','S',1,'chick'],
+['paw','Rainbow Paw Keychain','S',1,'paw'],['green','Green Sparkle Cube','S',1,'green'],['pinkcube','Pink Sparkle Cube','S',3,'pinkcube'],['pinkball','Pink Sparkle Ball','S',5,'pinkball']
+].map(([id,name,size,start,art])=>({id,name,size,start,stock:start,art,box:true,price:size==='L'?6:2}));
+const fresh=()=>({v:1,alloc:'size',items:SEED.map(x=>({...x})),sales:[],nextNo:1});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.items))S=fresh();
+let saveOk=true;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){if(saveOk)toast("Heads up: this device couldn't save. Keep this screen open.");saveOk=false}};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=n=>Math.round(n*100)/100;
+const $$=n=>(n<0?'-$':'$')+Math.abs(r2(n)).toFixed(2);
+const pct=n=>isFinite(n)?Math.round(n*100)+'%':'—';
+const SIZE={L:'Large',S:'Small',O:'Other'};
+const boxCost=size=>S.alloc==='equal'?BOX_COST/25:(size==='L'?3:1);
+const costOf=it=>it.box?boxCost(it.size):(+it.cost||0);
+const lineCost=l=>l.box?boxCost(l.size):(+l.cost||0);
+const pic=it=>`<img alt="" src="${it.photo?esc(it.photo):uri(it.art||'blob',it.color)}">`;
+const live=()=>S.sales.filter(s=>!s.voided);
+function totals(){let sales=0,cogs=0,units=0;for(const s of live())for(const l of s.lines){sales+=l.price*l.qty;cogs+=lineCost(l)*l.qty;units+=l.qty}
+ const shelf=S.items.reduce((a,it)=>a+it.stock*costOf(it),0);
+ let spent=BOX_COST;for(const it of S.items)if(!it.box)spent+=(+it.cost||0)*(it.stock+soldOf(it.id));
+ return{sales:r2(sales),cogs:r2(cogs),profit:r2(sales-cogs),units,shelf:r2(shelf),spent:r2(spent)}}
+function soldOf(id){let n=0;for(const s of live())for(const l of s.lines)if(l.id===id)n+=l.qty;return n}
+
+/* ---------- toast & modal ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+const ov=$('#ov'),sheet=$('#sheet');
+function open(html,cls=''){sheet.className='sheet '+cls;sheet.innerHTML=html;ov.classList.add('on');const f=sheet.querySelector('[autofocus]');if(f)setTimeout(()=>f.focus(),60)}
+function close(){ov.classList.remove('on');sheet.innerHTML=''}
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+function ask(title,text,ok,fn,danger){open(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="acts"><button class="btn ghost" data-x>Never mind</button><button class="btn ${danger?'danger':'pri'}" data-ok>${esc(ok)}</button></div>`);
+ sheet.querySelector('[data-x]').onclick=close;sheet.querySelector('[data-ok]').onclick=()=>{close();fn()}}
+
+/* ---------- sell ---------- */
+let cart={},filt='all';
+function cartLines(){return Object.entries(cart).map(([id,q])=>({it:S.items.find(i=>i.id===id),q})).filter(x=>x.it&&x.q>0)}
+function cartTotal(){return r2(cartLines().reduce((a,x)=>a+x.it.price*x.q,0))}
+function renderGrid(){$('#grid').innerHTML=S.items.filter(it=>filt==='all'||it.size===filt).map(it=>{const q=cart[it.id]||0,left=it.stock-q;
+ return`<button class="tile${it.stock<=0?' out':''}${q?' inCart':''}" data-add="${esc(it.id)}" aria-label="${esc(it.name)}, ${$$(it.price)}, ${it.stock} left"><div class="pic">${pic(it)}</div>${q?`<span class="qty">${q}</span>`:''}<div class="nm">${esc(it.name)}</div><div class="row"><span class="pr money">${$$(it.price)}</span><span class="pill ${it.stock>1&&left===1?'low':''}">${it.stock<=0?'0 left':left+' left'}</span></div></button>`}).join('')}
+function renderCart(){const L=cartLines(),tot=cartTotal(),prof=r2(L.reduce((a,x)=>a+(x.it.price-costOf(x.it))*x.q,0)),n=L.reduce((a,x)=>a+x.q,0);
+ $('#cart').innerHTML=`<h3>Cart <span class="hint">${n} item${n===1?'':'s'}</span></h3>`+(L.length?L.map(({it,q})=>`<div class="line"><div class="pic">${pic(it)}</div><div><div class="nm">${esc(it.name)}</div><div class="hint money">${$$(it.price)} each</div></div><div class="step"><button data-dec="${esc(it.id)}" aria-label="One less">−</button><span>${q}</span><button data-inc="${esc(it.id)}" aria-label="One more">+</button></div></div>`).join('')+
+ `<div class="tot"><span style="font-weight:800">Total</span><span class="big money">${$$(tot)}</span></div><div class="earn">You'll keep ${$$(prof)} profit from this sale</div><button class="btn pri wide" id="checkout">Check out</button><button class="btn ghost wide" id="clear" style="margin-top:10px">Empty cart</button>`
+ :`<div class="empty"><img alt="" src="${uri('blob')}" style="width:90px;height:90px"><div style="font-weight:800">Cart is empty</div><div class="hint">Tap a squishy to add it</div></div>`);
+ const d=$('#dock');d.classList.toggle('hide',!L.length||cur!=='sell');d.innerHTML=`<span>${n} in cart · <span class="money">${$$(tot)}</span></span><span>Check out ›</span>`}
+function add(id){const it=S.items.find(i=>i.id===id);if(!it)return;const q=cart[id]||0;if(q>=it.stock){toast(it.stock?`Only ${it.stock} ${it.name} left!`:`${it.name} is sold out`);return}cart[id]=q+1;renderGrid();renderCart()}
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)add(b.dataset.add)});
+$('#cart').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.inc)add(t.dataset.inc);else if(t.dataset.dec){cart[t.dataset.dec]--;if(cart[t.dataset.dec]<=0)delete cart[t.dataset.dec];renderGrid();renderCart()}
+ else if(t.id==='clear'){cart={};renderGrid();renderCart()}else if(t.id==='checkout')checkout()});
+$('#dock').onclick=checkout;
+$('#filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;for(const x of $('#filt').children)x.setAttribute('aria-pressed',x===b);renderGrid()});
+function checkout(){const tot=cartTotal();if(!tot&&!cartLines().length)return;
+ const names=[...new Set(S.sales.map(s=>s.name))].slice(-40);
+ const opts=[['Exact',tot],...[1,5,10,20].filter(v=>v>tot).map(v=>['$'+v,v])];
+ open(`<h2>Who's buying?</h2><p class="hint">Total <b class="money" style="font-size:20px;color:var(--pinkd)">${$$(tot)}</b></p>
+ <label class="f" for="cn">Customer's name</label><input type="text" id="cn" autocomplete="off" list="names" placeholder="e.g. Maya R." autofocus maxlength="40"><datalist id="names">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ <label class="f">They paid with</label><div class="paid" id="paid">${opts.map(([l,v],i)=>`<button data-v="${v}" aria-pressed="${i===0}">${l}</button>`).join('')}</div>
+ <div class="change" id="chg">No change needed</div>
+ <div class="acts"><button class="btn ghost" data-x>Back</button><button class="btn pri" id="done">Finish sale</button></div>`);
+ let paid=tot;const chg=()=>{const c=r2(paid-tot);$('#chg').innerHTML=c>0?`Give back <span class="money" style="color:var(--aqua)">${$$(c)}</span> in change`:'No change needed'};
+ $('#paid').onclick=e=>{const b=e.target.closest('button');if(!b)return;paid=+b.dataset.v;for(const x of $('#paid').children)x.setAttribute('aria-pressed',x===b);chg()};
+ sheet.querySelector('[data-x]').onclick=close;
+ const fin=()=>{const name=$('#cn').value.trim();if(!name){$('#cn').focus();toast("Type the customer's name first");return}
+  const lines=cartLines().map(({it,q})=>({id:it.id,name:it.name,size:it.size,box:!!it.box,cost:costOf(it),price:it.price,qty:q,art:it.art||null,color:it.color||null}));
+  for(const l of lines){const it=S.items.find(i=>i.id===l.id);it.stock-=l.qty}
+  const sale={id:'s'+Date.now(),no:S.nextNo++,name,time:Date.now(),lines,total:tot,paid,voided:false};
+  S.sales.push(sale);save();cart={};renderAll();showReceipt(sale,true)};
+ $('#done').onclick=fin;$('#cn').onkeydown=e=>{if(e.key==='Enter')fin()}}
+
+/* ---------- receipts ---------- */
+const when=t=>new Date(t).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const rno=n=>'#'+String(n).padStart(4,'0');
+function receiptHTML(s){const prof=r2(s.lines.reduce((a,l)=>a+(l.price-lineCost(l))*l.qty,0));
+ return`<div class="receipt"><div class="top"><img alt="" src="${uri('blob')}"><h3>Savvy's Squishies</h3><div>Winter Market · Receipt ${rno(s.no)}</div><div>${esc(when(s.time))}</div></div>
+ <div class="r"><span>Customer</span><b>${esc(s.name)}</b></div><div class="hr"></div>
+ ${s.lines.map(l=>`<div class="r"><span>${l.qty} × ${esc(l.name)}</span><span class="money">${$$(l.price*l.qty)}</span></div>`).join('')}
+ <div class="hr"></div><div class="r"><span class="tt">Total</span><span class="tt money">${$$(s.total)}</span></div>
+ <div class="r"><span>Paid</span><span class="money">${$$(s.paid??s.total)}</span></div><div class="r"><span>Change</span><span class="money">${$$(r2((s.paid??s.total)-s.total))}</span></div>
+ <div class="ty">Thanks for squishing with us!</div>${s.voided?'<div class="stampv">VOID</div>':''}</div>
+ <p class="hint" style="text-align:center;margin:12px 0 0">${s.voided?'This sale was undone, so it does not count.':`Savvy's profit on this sale: <b class="pos money">${$$(prof)}</b>`}</p>`}
+function showReceipt(s,fresh){open(`<div class="${fresh?'print':''}">${receiptHTML(s)}</div><div class="acts">${s.voided?'':`<button class="btn ghost" data-void>Undo this sale</button>`}<button class="btn pri" data-x>${fresh?'Next customer':'Close'}</button></div>`);
+ sheet.querySelector('[data-x]').onclick=close;const v=sheet.querySelector('[data-void]');if(v)v.onclick=()=>voidSale(s.id)}
+function voidSale(id){const s=S.sales.find(x=>x.id===id);if(!s||s.voided)return;
+ ask('Undo this sale?',`Receipt ${rno(s.no)} for ${s.name} (${$$(s.total)}) will be crossed out and the squishies go back on the shelf. Remember to give back the money.`,'Yes, undo it',()=>{s.voided=true;for(const l of s.lines){const it=S.items.find(i=>i.id===l.id);if(it)it.stock+=l.qty}save();renderAll();toast('Sale undone. Squishies are back in stock.')},true)}
+function renderReceipts(){const q=$('#rq').value.trim().toLowerCase();const L=live();
+ $('#rSum').textContent=`${L.length} sale${L.length===1?'':'s'} · ${$$(totals().sales)}`;
+ const rows=S.sales.slice().reverse().filter(s=>!q||s.name.toLowerCase().includes(q));
+ $('#rlist').innerHTML=rows.length?rows.map(s=>`<button class="rrow${s.voided?' void':''}" data-r="${esc(s.id)}"><span class="no">${rno(s.no)}</span><span><span class="who">${esc(s.name)}</span>${s.voided?' <span class="pill">Undone</span>':''}<div class="what">${esc(new Date(s.time).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))} · ${esc(s.lines.map(l=>(l.qty>1?l.qty+'× ':'')+l.name).join(', '))}</div></span><span class="amt money">${$$(s.total)}</span></button>`).join('')
+ :`<div class="card empty"><div style="font-weight:800">${q?'No one by that name yet':'No sales yet'}</div><div class="hint">${q?'Check the spelling':'Every sale you make prints a receipt here'}</div></div>`}
+$('#rlist').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)showReceipt(S.sales.find(s=>s.id===b.dataset.r),false)});
+$('#rq').addEventListener('input',renderReceipts);
+
+/* ---------- money ---------- */
+function renderMoney(){const T=totals(),sp=T.sales?T.cogs/T.sales*100:50,margin=T.sales?T.profit/T.sales:0;
+ const back=Math.min(T.sales,T.spent),bp=T.spent?back/T.spent*100:0,ahead=r2(T.sales-T.spent);
+ const best=S.items.map(it=>({it,n:soldOf(it.id)})).sort((a,b)=>b.n-a.n)[0];
+ const rows=S.items.map(it=>{const c=costOf(it),m=r2(it.price-c),n=soldOf(it.id);return{it,c,m,n,sales:r2(it.price*n),prof:r2(m*n)}});
+ const ft=rows.reduce((a,r)=>({n:a.n+r.n,s:a.s+r.sales,p:a.p+r.prof}),{n:0,s:0,p:0});
+ const eq=S.alloc==='equal';
+ $('#money').innerHTML=`
+ <div class="bar"><h2>${T.units?`You've sold ${T.units} squishies and kept ${$$(T.profit)} as profit`:'Your money, explained'}</h2></div>
+ <div class="hero"><div class="stat s"><div class="lab">Total sales</div><div class="big money">${$$(T.sales)}</div><div class="ex">All the money customers handed you.</div></div>
+ <div class="stat p"><div class="lab">Total profit</div><div class="big money">${$$(T.profit)}</div><div class="ex">The part that's really yours after paying back what those squishies cost.</div></div></div>
+ <div class="card" style="margin-top:16px"><h3>Where your sales money goes</h3>
+ <div class="split">${T.sales?`<div class="c" style="width:${sp}%">${sp>18?'Cost '+$$(T.cogs):''}</div><div class="p" style="width:${100-sp}%">${100-sp>18?'Profit '+$$(T.profit):''}</div>`:'<div style="width:100%;color:var(--mute)">Make a sale to fill this bar</div>'}</div>
+ <div class="legend"><span><i style="background:var(--cost)"></i>Cost: pays back the squishies you sold (${$$(T.cogs)})</span><span><i style="background:var(--aqua)"></i>Profit: yours to keep (${$$(T.profit)})</span></div>
+ <p class="hint" style="margin:10px 0 0">Sales − Cost = Profit → <b class="money">${$$(T.sales)} − ${$$(T.cogs)} = ${$$(T.profit)}</b>. Out of every $1 you take in, about <b>${Math.round(margin*100)}¢</b> is profit.</p></div>
+ <div class="cols"><div class="card"><h3>Paying back the box</h3><p class="hint" style="margin:6px 0 0">You spent <b class="money">${$$(T.spent)}</b> on squishies. Once sales pass that, every extra dollar is profit you can actually take home.</p>
+ <div class="meter"><div style="width:${bp}%"></div></div><div style="font-weight:800">${ahead>=0?`Paid back! You're <span class="pos money">${$$(ahead)}</span> ahead.`:`<span class="money">${$$(back)}</span> of <span class="money">${$$(T.spent)}</span> earned back · <span class="money">${$$(-ahead)}</span> to go`}</div></div>
+ <div class="card"><h3>Profit &amp; loss statement</h3><table class="pl"><tbody>
+ <tr><td>Sales <span class="hint">(revenue)</span></td><td class="money">${$$(T.sales)}</td></tr>
+ <tr class="minus"><td>− Cost of squishies sold</td><td class="money">${$$(T.cogs)}</td></tr>
+ <tr class="sum"><td>= Profit <span class="hint">(gross profit)</span></td><td class="money ${T.profit>=0?'pos':'neg'}">${$$(T.profit)}</td></tr>
+ <tr><td class="hint">Profit margin</td><td class="hint">${T.sales?Math.round(margin*100)+'%':'—'}</td></tr>
+ <tr><td class="hint">Squishies still on shelf (at cost)</td><td class="hint money">${$$(T.shelf)}</td></tr>
+ <tr><td class="hint">Best seller</td><td class="hint">${best&&best.n?esc(best.it.name)+' ('+best.n+')':'—'}</td></tr></tbody></table></div></div>
+ <div class="sec"><h2>Every squishy: cost, markup and profit</h2><div class="card scroll"><table><thead><tr><th>Squishy</th><th>Cost</th><th>Price</th><th>Markup</th><th>Markup %</th><th>Sold</th><th>Sales</th><th>Profit</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td><span class="mini">${pic(r.it)}<span>${esc(r.it.name)} <span class="pill ${r.it.size}">${SIZE[r.it.size]}</span></span></span></td><td class="money">${$$(r.c)}</td><td class="money">${$$(r.it.price)}</td><td class="money ${r.m>0?'pos':'neg'}">${$$(r.m)}</td><td>${r.c?pct(r.m/r.c):'free'}</td><td class="n">${r.n} of ${r.n+r.it.stock}</td><td class="money">${$$(r.sales)}</td><td class="money ${r.prof>0?'pos':''}">${$$(r.prof)}</td></tr>`).join('')}
+ </tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td></td><td class="n">${ft.n}</td><td class="money">${$$(ft.s)}</td><td class="money pos">${$$(ft.p)}</td></tr></tfoot></table></div></div>
+ <div class="sec"><h2>Business words, made simple</h2><div class="lesson">
+ <div class="card"><h3>Cost</h3><p>What you paid for something. The whole box cost $49, so each squishy gets a slice of that $49.</p></div>
+ <div class="card"><h3>Price</h3><p>What your customer pays you. Small squishies are $2 and large ones are $6.</p></div>
+ <div class="card"><h3>Markup</h3><p>How much more you charge than it cost. Price − Cost = Markup. Markup % = Markup ÷ Cost.</p></div>
+ <div class="card"><h3>Sales vs. profit</h3><p>Sales is all the money in your cash box. Profit is only the part left after you pay back the cost. A big sales number doesn't always mean big profit!</p></div></div></div>
+ <div class="sec card"><h2 style="margin-bottom:6px">How should we split the $49 box?</h2><p class="hint" style="margin:0 0 12px">There's more than one fair way to share a box's cost across its squishies. Try both and watch the numbers above change.</p>
+ <div class="seg" id="alloc"><button data-a="size" aria-pressed="${!eq}">Fair by size</button><button data-a="equal" aria-pressed="${eq}">Same for all</button></div>
+ ${eq?`<div class="math"><div><span>$49 ÷ 25 squishies</span><b>= $1.96 each</b></div><div><span>Small: $2.00 − $1.96</span><b class="pos">= $0.04 profit</b></div><div><span>Large: $6.00 − $1.96</span><b class="pos">= $4.04 profit</b></div><div><span>Check: 25 × $1.96</span><b>= $49 ✓</b></div></div><p style="margin:10px 0 0">With an equal split, a small squishy earns only <b>4 cents</b>. That's almost no profit! The large ones do nearly all the work. Lesson: if something sells too close to its cost, it barely helps your business.</p>`
+ :`<div class="math"><div><span>If all 25 sell: 13 × $2 + 12 × $6</span><b>= $98</b></div><div><span>$49 is half of $98, so each squishy costs half its price</span></div><div><span>Small: half of $2</span><b>= $1 cost, $1 profit</b></div><div><span>Large: half of $6</span><b>= $3 cost, $3 profit</b></div><div><span>Check: 13 × $1 + 12 × $3</span><b>= $49 ✓</b></div></div><p style="margin:10px 0 0">Bigger squishies were worth more in the box, so they take a bigger slice of the cost. Every squishy has a <b>100% markup</b>: you sell it for double what it cost.</p>`}
+ <p style="margin:10px 0 0"><b>Either way, selling all 25 gives $98 in sales and $49 in profit.</b> The split only changes which squishies get the credit.</p></div>`;
+ $('#alloc').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.alloc=b.dataset.a;save();renderAll()}}
+
+/* ---------- stock ---------- */
+function renderStock(){$('#slist').innerHTML=S.items.map(it=>`<div class="srow"><div class="pic">${pic(it)}</div><div><div class="nm">${esc(it.name)} <span class="pill ${it.size}">${SIZE[it.size]}</span></div><div class="d"><span class="money">${$$(it.price)}</span> price · <span class="money">${$$(costOf(it))}</span> cost · ${soldOf(it.id)} sold</div></div>
+ <div class="step"><button data-sd="${esc(it.id)}" aria-label="One less in stock">−</button><span>${it.stock}</span><button data-su="${esc(it.id)}" aria-label="One more in stock">+</button></div><button class="edit" data-ed="${esc(it.id)}">Edit</button></div>`).join('')}
+$('#slist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.sd||b.dataset.su||b.dataset.ed;const it=S.items.find(i=>i.id===id);if(!it)return;
+ if(b.dataset.sd){if(it.stock>0)it.stock--;delete cart[id]}else if(b.dataset.su)it.stock++;else return itemForm(it);save();renderAll()});
+const COLORS=['#ff7fb5','#7cc8ff','#ffd35c','#9be36d','#c49bff','#ff9a5c'];
+function itemForm(it){const isNew=!it;it=it||{name:'',size:'S',cost:'',price:'',stock:1,color:COLORS[0]};let photo=it.photo||null,color=it.color||COLORS[0],size=it.size;
+ open(`<h2>${isNew?'Add a squishy':'Edit squishy'}</h2>
+ <label class="f" for="fn">Name</label><input type="text" id="fn" value="${esc(it.name)}" maxlength="40" placeholder="e.g. Mint Bunny" ${isNew?'autofocus':''}>
+ <label class="f">Size</label><div class="seg" id="fs">${['S','L','O'].map(k=>`<button data-s="${k}" aria-pressed="${k===size}">${SIZE[k]}</button>`).join('')}</div>
+ <div class="two"><div><label class="f" for="fc">It cost me (each)</label>${it.box?`<input type="text" id="fc" value="${$$(costOf(it))} (from the box)" disabled>`:`<input type="number" id="fc" inputmode="decimal" min="0" step="0.01" value="${esc(it.cost)}" placeholder="0.00">`}</div>
+ <div><label class="f" for="fp">I'll sell it for</label><input type="number" id="fp" inputmode="decimal" min="0" step="0.25" value="${esc(it.price)}" placeholder="0.00"></div></div>
+ ${isNew?`<label class="f" for="fq">How many do I have?</label><input type="number" id="fq" inputmode="numeric" min="1" step="1" value="1">`:''}
+ <div class="preview" id="pv"></div>
+ <label class="f">Picture</label><div class="photo"><div class="pic" id="fpic"></div><div style="display:grid;gap:8px"><label class="btn ghost" style="cursor:pointer">Take or choose a photo<input type="file" id="ff" accept="image/*" capture="environment" hidden></label>${it.art?'':`<div class="sw" id="fsw">${COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Colour" aria-pressed="${c===color}"></button>`).join('')}</div>`}</div></div>
+ <div class="acts">${!isNew&&!it.box?'<button class="btn ghost" data-del>Delete</button>':''}<button class="btn ghost" data-x>Cancel</button><button class="btn pri" data-sv>${isNew?'Add to shop':'Save'}</button></div>`);
+ const pv=()=>{const c=it.box?costOf(it):+$('#fc').value||0,p=+$('#fp').value||0,m=r2(p-c),el=$('#pv');
+  el.className='preview'+(m<0?' bad':'');el.textContent=!p?'Type a price to see your profit.':m<0?`Uh-oh: you'd lose ${$$(-m)} on each one. Try a higher price.`:m===0?'You would only break even (no profit).':`You'll earn ${$$(m)} profit on each one${c?` (a ${pct(m/c)} markup)`:' (it was free to you!)'}.`};
+ const pp=()=>{$('#fpic').innerHTML=`<img alt="" src="${photo?esc(photo):uri(it.art||'blob',color)}" style="width:100%;height:100%;object-fit:cover">`};
+ pv();pp();sheet.addEventListener('input',pv);
+ $('#fs').onclick=e=>{const b=e.target.closest('button');if(!b)return;size=b.dataset.s;for(const x of $('#fs').children)x.setAttribute('aria-pressed',x===b)};
+ const sw=$('#fsw');if(sw)sw.onclick=e=>{const b=e.target.closest('button');if(!b)return;color=b.dataset.c;for(const x of sw.children)x.setAttribute('aria-pressed',x===b);pp()};
+ $('#ff').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=280,c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=k;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,k,k);photo=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(u);pp()};img.onerror=()=>toast("Couldn't read that picture");img.src=u};
+ sheet.querySelector('[data-x]').onclick=close;
+ const del=sheet.querySelector('[data-del]');if(del)del.onclick=()=>ask('Delete this squishy?',`${it.name} will be removed from your shop. Past receipts stay the same.`,'Delete',()=>{S.items=S.items.filter(i=>i!==it);delete cart[it.id];save();renderAll()},true);
+ sheet.querySelector('[data-sv]').onclick=()=>{const name=$('#fn').value.trim(),price=r2(+$('#fp').value);
+  if(!name){toast('Give it a name');return}if(!(price>0)){toast('Give it a price');return}
+  const o=isNew?{id:'u'+Date.now(),box:false}:it;o.name=name;o.size=size;o.price=price;o.photo=photo;if(!o.art)o.color=color;
+  if(!o.box)o.cost=Math.max(0,r2(+$('#fc').value||0));
+  if(isNew){o.stock=Math.max(1,Math.floor(+$('#fq').value||1));o.start=o.stock;S.items.push(o)}
+  save();close();renderAll();toast(isNew?`${name} added to your shop!`:'Saved')}}
+$('#addBtn').onclick=()=>itemForm(null);
+$('#resetBtn').onclick=()=>ask('Erase all sales?','Every receipt will be deleted and all 25 squishies go back on the shelf. This can’t be undone.','Erase and start fresh',()=>{const added=S.items.filter(i=>!i.box).map(i=>({...i,stock:i.start||i.stock}));const a=S.alloc;S=fresh();S.alloc=a;S.items.push(...added);cart={};save();renderAll();toast('Fresh start! All squishies are back.')},true);
+
+/* ---------- shell ---------- */
+let cur='sell';
+function renderHeader(){const T=totals();$('#hSales').textContent=$$(T.sales);$('#hProfit').textContent=$$(T.profit);$('#hLeft').textContent=S.items.reduce((a,i)=>a+i.stock,0)}
+function renderAll(){for(const id in cart){const it=S.items.find(i=>i.id===id);if(!it||cart[id]>it.stock)delete cart[id]}renderHeader();renderGrid();renderCart();renderReceipts();renderMoney();renderStock()}
+function route(){const h=location.hash.slice(1);cur=['sell','receipts','money','stock'].includes(h)?h:'sell';
+ for(const v of document.querySelectorAll('.view'))v.classList.toggle('on',v.id==='v-'+cur);
+ for(const a of document.querySelectorAll('nav.tabs a')){if(a.dataset.v===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ renderCart();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+$('#logo').src=uri('blob');
+renderAll();route();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
